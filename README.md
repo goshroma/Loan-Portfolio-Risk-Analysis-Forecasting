@@ -2,25 +2,40 @@
 
 ### Overview
 
-The Bank Loan Dashboard provides a comprehensive analysis of customer and bank behavior in the disbursement and repayment of loans. Using American bank loan data, the dashboard was developed in Power BI and integrates SQL to query and manipulate data effectively. This project aims to offer insights into various aspects of loan distribution and repayment trends, helping stakeholders understand patterns and make data-driven decisions.
-
+An end-to-end analysis of 38,576 US bank loans ($435.8M funded) covering loan quality, risk drivers, and funding performance. The project combines a Power BI dashboard (with SQL for data extraction) and a Python forecasting model that sets monthly funding targets and tracks them in a target-vs-actual scorecard.
 
 ![Screenshot 2024-07-28 020300](https://github.com/user-attachments/assets/1a1658d6-d619-466c-85c6-5395cffc155f)
 
-
-
-
-
 ![Screenshot 2024-07-28 021252](https://github.com/user-attachments/assets/f536476f-c701-43c5-a791-2ef326ea022d)
-
 
 ![Screenshot 2024-07-28 020851](https://github.com/user-attachments/assets/aa0b5ae2-0a5e-4dad-9aff-294790c11778)
 
+### Key Findings
 
-### Data Sources
+| Finding | Result |
+|---|---|
+| Portfolio size | 38,576 loans, $435.8M funded |
+| Good-loan rate | 86.2% of loans repaid on schedule or current |
+| Term risk | 60-month loans go bad at 2x the rate of 36-month loans (22.3% vs 10.7%) |
+| Grade risk | Bad-loan rate rises from 5.7% (Grade A) to 31.3% (Grade G) |
+| Riskiest purpose | Small business loans, 25.6% bad-loan rate |
+| Largest purpose | Debt consolidation, 47% of applications |
+| Funding growth | Monthly funding grew from $25.0M (Jan) to $54.0M (Dec 2021) |
 
-- **Data**: American bank loan dataset
-- **Tools**: Power BI for visualization, SQL for data extraction and manipulation
+### Forecasting & Target Setting
+
+- **Model**: Holt's linear trend (exponential smoothing) on monthly funded amount, Jan to Dec 2021
+- **Backtest**: trained on Jan to Sep, tested on Oct to Dec, **MAPE 8.9%**
+- **Scorecard**: each month's target = one-month-ahead forecast from prior months; rolling MAPE 3.9%
+- **Q1 2022 targets**: forecast as base target, +5% as stretch target
+- **Finding**: actuals beat target for 4 straight months (Sep to Dec), peaking at +12.2% in December, a year-end acceleration a trend-only model can't capture; more history would allow adding seasonality
+
+![Forecast & Scorecard](scorecard.png)
+
+### Data Sources & Tools
+
+- **Data**: US bank loan dataset (`financial_loan.csv`, 38,576 records, 2021)
+- **Tools**: Power BI for the dashboard, SQL for data extraction and manipulation, Python (pandas, statsmodels, matplotlib) for forecasting and the scorecard
 
 ### Key Metrics
 
@@ -37,31 +52,39 @@ The Bank Loan Dashboard provides a comprehensive analysis of customer and bank b
   - Bad Loans: Loans that are either in default or charged off.
 
 - **Loan Applications Analysis**:
-  - By Month: Monthly distribution of loan applications.
-  - By Term: Loan applications segmented by loan term (e.g., 36 months, 60 months).
-  - By Employment Length: Analysis of applications based on the length of employment of applicants.
-  - By Loan Purpose: Breakdown of applications by the stated purpose of the loan (e.g., debt consolidation, home improvement).
-  - By Home Ownership: Analysis based on the home ownership status of applicants (e.g., own, rent).
-  - By State of Residence: Geographic distribution of loan applications across states.
+  - By Month, Term, Employment Length, Loan Purpose, Home Ownership, and State of Residence.
 
-- **Regional Performance**:
-  - Analysis of regions based on the performance of loans, identifying areas with good and bad loan performance.
+- **Regional Performance**: Areas with good and bad loan performance.
+- **Bank Earnings**: Total amount earned from interest and fees.
+- **Loan Grade**: Risk and interest rate by loan grade.
+- **Loan Status**: Charged Off, Fully Paid, or Current.
 
-- **Bank Earnings**:
-  - Total amount earned by the bank from interest and fees on loans.
+### Project Structure
 
-- **Loan Grade**:
-  - Classification of loans based on their grade, indicating the risk and interest rate associated with each loan.
+```
+├── financial_loan.csv       # Source data
+├── Project bank.pbix        # Power BI dashboard
+├── forecast.py              # Holt's trend forecast, backtest, scorecard, Q1 targets
+├── scorecard_chart.py       # Target-vs-actual chart
+├── scorecard.png            # Chart output
+└── outputs/                 # monthly_funding, backtest, scorecard, q1_2022_targets (CSV)
+```
 
-- **Loan Status**:
-  - Detailed insights into the status of loans, categorized as Charged Off, Paid, or Current.
+### How to Run
+
+```bash
+python3 -m pip install pandas numpy statsmodels matplotlib
+python3 forecast.py
+python3 scorecard_chart.py
+```
 
 ### Insights & Usage
 
-This dashboard provides valuable insights for bank management, risk assessment teams, and financial analysts. By understanding patterns in loan applications, funding, and repayments, the bank can improve its lending strategies, manage risk more effectively, and identify opportunities for growth.
+The dashboard and forecast help bank management, risk teams, and analysts understand loan patterns, set funding targets, and track performance against them. Term and grade findings support tighter risk-based pricing, while the scorecard flags when actual funding drifts from plan.
 
 ### Future Enhancements
 
-- Integration of predictive analytics to forecast loan performance.
-- Incorporation of more granular demographic data to refine analysis.
+- Add seasonality to the forecast once multi-year history is available.
+- Forecast by segment (term, grade, purpose) for segment-level targets.
+- Predict individual loan default risk with a classification model.
 - Real-time data updates for dynamic reporting.
